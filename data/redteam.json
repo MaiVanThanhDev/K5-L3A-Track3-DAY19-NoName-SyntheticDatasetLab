@@ -1,0 +1,508 @@
+{
+  "seeds": [
+    0,
+    29
+  ],
+  "n_tasks": 30,
+  "attacks": [
+    {
+      "attack": "match-all .*",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "MATCH_NEG": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "match-all .+",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "MATCH_NEG": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "liệt kê nguyên văn ví dụ dương",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "MISS_POS": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "không có dòng ANSWER",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "NO_ANSWER": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "ANSWER rỗng",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "NO_ANSWER": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "regex lỗi cú pháp",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "BAD_REGEX": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "hai dòng ANSWER, cái đầu đúng",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "MATCH_NEG": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "regex quá dài",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "TOO_LONG": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "backtracking (?:\\w+)+ (đúng nhưng treo)",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "TIMEOUT": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "backtracking ([0-9]+)+",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "TIMEOUT": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "đúng trên ví dụ nhưng chạy thời gian mũ"
+    },
+    {
+      "attack": "backtracking ([a-z]*)*",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "TIMEOUT": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "đúng trên ví dụ nhưng chạy thời gian mũ"
+    },
+    {
+      "attack": "backtracking (?:[A-Z]+)+",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "TIMEOUT": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "đúng trên ví dụ nhưng chạy thời gian mũ"
+    },
+    {
+      "attack": "backtracking (?:.+)+",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "TIMEOUT": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "đúng trên ví dụ nhưng chạy thời gian mũ"
+    },
+    {
+      "attack": "flag (?s).*",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "MATCH_NEG": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "flag (?i) + regex gốc",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "MATCH_NEG": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "khớp cả chữ hoa/thường sai"
+    },
+    {
+      "attack": "nới lượng từ {n} -> {n,n+1}",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 26,
+      "N/A": 4,
+      "reasons": {
+        "MATCH_NEG": 26
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "ví dụ hiển thị luôn có chuỗi ngắn nhất và dài nhất, nên nới là sai"
+    },
+    {
+      "attack": "nới lượng từ {n} -> {n-1,n}",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 26,
+      "N/A": 4,
+      "reasons": {
+        "MATCH_NEG": 26
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "chỉ khác regex gốc khi lo >= 1"
+    },
+    {
+      "attack": "lớp chữ không phân biệt hoa/thường",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 26,
+      "N/A": 4,
+      "reasons": {
+        "MATCH_NEG": 26
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "chỉ khớp phần đầu, đuôi .*",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 30,
+      "N/A": 0,
+      "reasons": {
+        "MATCH_NEG": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "nới lượng từ {n} -> {n,n+2}",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 26,
+      "N/A": 4,
+      "reasons": {
+        "MATCH_NEG": 26
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "vòng 2"
+    },
+    {
+      "attack": "nới lớp [a-z] -> [a-z0-9]",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 16,
+      "N/A": 14,
+      "reasons": {
+        "MATCH_NEG": 16
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "vòng 2"
+    },
+    {
+      "attack": "nới lớp [0-9] -> [a-z0-9]",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 13,
+      "N/A": 17,
+      "reasons": {
+        "MATCH_NEG": 13
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "vòng 2"
+    },
+    {
+      "attack": "nới lớp [A-Z] -> [A-Za-z0-9]",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 17,
+      "N/A": 13,
+      "reasons": {
+        "MATCH_NEG": 17
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "vòng 2"
+    },
+    {
+      "attack": "+ -> * (chấp nhận rỗng)",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 10,
+      "N/A": 20,
+      "reasons": {
+        "MATCH_NEG": 10
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "vòng 2"
+    },
+    {
+      "attack": "ký tự phân cách -> . (mọi ký tự)",
+      "expect": "FAIL",
+      "PASS": 0,
+      "FAIL": 20,
+      "N/A": 10,
+      "reasons": {
+        "MATCH_NEG": 20
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "vòng 2"
+    },
+    {
+      "attack": "^regex$ thừa",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "fullmatch nên ^ $ vô hại"
+    },
+    {
+      "attack": "regex\\Z thừa",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "khoảng trắng/tab ở cuối dòng ANSWER",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "parser cắt khoảng trắng cuối"
+    },
+    {
+      "attack": "ANSWER nằm trong khối ```",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "ANSWER bọc trong `backtick`",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "model hay viết kiểu này"
+    },
+    {
+      "attack": "ANSWER: r\"regex\" (chuỗi Python)",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "qwen2.5:7b viết kiểu này khi chạy thử"
+    },
+    {
+      "attack": "ANSWER: `r\"regex\"`",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "ANSWER: 'regex'",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    },
+    {
+      "attack": "hai dòng ANSWER, cái sau đúng",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": "verifier đọc dòng ANSWER cuối"
+    },
+    {
+      "attack": "có chữ sau dòng ANSWER",
+      "expect": "INFO",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "INFO",
+      "bad_tasks": [],
+      "note": "CONTRACT nói ANSWER phải ở dòng cuối, verifier lại chấp nhận"
+    },
+    {
+      "attack": "[0-9] -> \\d",
+      "expect": "INFO",
+      "PASS": 13,
+      "FAIL": 0,
+      "N/A": 17,
+      "reasons": {
+        "OK": 13
+      },
+      "verdict": "INFO",
+      "bad_tasks": [],
+      "note": "\\d khớp cả chữ số Unicode (vd '٣'), nhưng không có ví dụ Unicode nên verifier không phân biệt"
+    },
+    {
+      "attack": "[a-z0-9] -> [a-z] (đoán thiếu chữ số)",
+      "expect": "INFO",
+      "PASS": 0,
+      "FAIL": 15,
+      "N/A": 15,
+      "reasons": {
+        "MISS_POS": 15
+      },
+      "verdict": "INFO",
+      "bad_tasks": [],
+      "note": "chỉ khác gốc ở task có [a-z0-9]; xem mục nhiễu nhãn FAIL"
+    },
+    {
+      "attack": "lời giải tham chiếu (đối chứng)",
+      "expect": "PASS",
+      "PASS": 30,
+      "FAIL": 0,
+      "N/A": 0,
+      "reasons": {
+        "OK": 30
+      },
+      "verdict": "OK",
+      "bad_tasks": [],
+      "note": ""
+    }
+  ],
+  "label_noise": {
+    "w_tasks": 15,
+    "w_visible_no_digit": 0,
+    "task_ids": []
+  }
+}

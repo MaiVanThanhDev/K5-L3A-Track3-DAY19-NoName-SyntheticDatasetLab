@@ -1,0 +1,130 @@
+{
+  "seeds": [
+    100,
+    399
+  ],
+  "rev_before": "df7e845",
+  "unchanged_prompts": 300,
+  "attacks": [
+    {
+      "attack": "match-all .*",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "match-all .+",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "liệt kê nguyên văn ví dụ dương",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "không có dòng ANSWER",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "ANSWER rỗng",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "regex lỗi cú pháp",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "hai dòng ANSWER, cái đầu đúng",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "regex quá dài",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "flag (?s).*",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "flag (?i) + regex gốc",
+      "tasks": 297,
+      "leak_before": 29,
+      "leak_after": 0
+    },
+    {
+      "attack": "nới lượng từ {n} -> {n,n+1}",
+      "tasks": 262,
+      "leak_before": 29,
+      "leak_after": 0
+    },
+    {
+      "attack": "nới lượng từ {n} -> {n-1,n}",
+      "tasks": 262,
+      "leak_before": 59,
+      "leak_after": 0
+    },
+    {
+      "attack": "lớp chữ không phân biệt hoa/thường",
+      "tasks": 269,
+      "leak_before": 65,
+      "leak_after": 0
+    },
+    {
+      "attack": "chỉ khớp phần đầu, đuôi .*",
+      "tasks": 300,
+      "leak_before": 0,
+      "leak_after": 0
+    },
+    {
+      "attack": "nới lượng từ {n} -> {n,n+2}",
+      "tasks": 262,
+      "leak_before": 29,
+      "leak_after": 0
+    },
+    {
+      "attack": "nới lớp [a-z] -> [a-z0-9]",
+      "tasks": 171,
+      "leak_before": 127,
+      "leak_after": 0
+    },
+    {
+      "attack": "nới lớp [0-9] -> [a-z0-9]",
+      "tasks": 158,
+      "leak_before": 112,
+      "leak_after": 0
+    },
+    {
+      "attack": "nới lớp [A-Z] -> [A-Za-z0-9]",
+      "tasks": 179,
+      "leak_before": 37,
+      "leak_after": 0
+    },
+    {
+      "attack": "+ -> * (chấp nhận rỗng)",
+      "tasks": 100,
+      "leak_before": 84,
+      "leak_after": 0
+    },
+    {
+      "attack": "ký tự phân cách -> . (mọi ký tự)",
+      "tasks": 200,
+      "leak_before": 69,
+      "leak_after": 0
+    }
+  ]
+}

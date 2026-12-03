@@ -150,6 +150,39 @@ def _negatives(rx, pos_src, rng, n, exclude):
     return out
 
 
+# lớp ký tự "khác" để thay vào: mọi lớp không nằm trọn trong lớp gốc
+OTHER_CLASSES = {"l": ["u", "d"], "u": ["l", "d"], "d": ["l", "u"], "w": ["u"]}
+
+
+def _boundary_negatives(atoms, rng, rx):
+    """Ví dụ âm 'ở biên', sinh từ cấu trúc pattern. Chỉ giữ chuỗi regex gốc không khớp.
+    - atom lớp ký tự (kể cả trong opt): dài hơn hi 1 ký tự, ngắn hơn lo 1 ký tự (kể cả 0 ký tự với '+'),
+      hoặc thay bằng lớp ký tự khác (chữ hoa / chữ thường / chữ số)
+    - atom alt: từ viết hoa;  atom lit (ký tự phân cách): đổi sang ký tự phân cách khác"""
+    out = []
+    for i, a in enumerate(atoms):
+        wrap = a[0] == "opt"
+        c = a[1] if wrap else a
+        if c[0] == "alt":
+            variants = [("lit", c[1][0].upper())]
+        elif c[0] == "lit":
+            variants = [("lit", next(x for x in SEPARATORS if x != c[1]))]
+        elif c[0] == "cls":
+            _, key, lo, hi = c
+            variants = [("cls", k, lo, hi) for k in OTHER_CLASSES[key]]
+            if hi is not None:
+                variants.append(("cls", key, hi + 1, hi + 1))
+            if lo >= 1:
+                variants.append(("cls", key, lo - 1, lo - 1))
+        else:
+            continue
+        for v in variants:
+            s = sample(atoms[:i] + [v] + atoms[i + 1:], rng, "max")   # 'max': opt luôn có mặt
+            if s.strip() == s and not rx.fullmatch(s) and s not in out:
+                out.append(s)
+    return out
+
+
 SIZES = {"easy": (4, 4), "medium": (5, 5), "hard": (6, 6)}   # (pos, neg) hiển thị
 HIDDEN = (8, 8)
 
@@ -169,9 +202,18 @@ def reset(seed: int) -> dict:
     # chuỗi dài 'gần đúng' để regex lồng lượng từ (vd (\w+)+) lộ ra là chạy rất chậm
     # Vá sau red team: chuỗi stress cũ chứa ký tự phân cách nên (\w+)+ dừng sớm, lọt 6/10 task.
     # Thêm một chuỗi toàn ký tự chữ-số (luôn là ví dụ âm vì không có pattern nào chứa '!').
-    for stress in [(vpos[1] * 6)[:60] + "!", "a1" * 20 + "!"]:
+    # Vá lần 2 (C, red team): ([0-9]+)+, ([a-z]*)*, (?:[A-Z]+)+ vẫn lọt 30/30 vì không có chuỗi dài
+    # nào toàn một lớp ký tự. Thêm một chuỗi stress cho mỗi lớp.
+    stresses = [(vpos[1] * 6)[:60] + "!", "a1" * 20 + "!", "1" * 30 + "!", "a" * 30 + "!", "A" * 30 + "!"]
+    for stress in stresses:
         if not rx.fullmatch(stress):
             hneg.append(stress)
+    # Vá lần 2 (C, red team): regex gần đúng (nới {n}->{n,n+1}, (?i), [a-zA-Z]) lọt 3–7/30 task vì
+    # ví dụ âm đột biến ngẫu nhiên không phải lúc nào cũng chạm biên. Thêm ví dụ âm sinh từ cấu trúc.
+    # Gọi rng sau mọi bước cũ nên ví dụ hiển thị, ví dụ ẩn cũ và prompt không đổi.
+    for s in _boundary_negatives(atoms, rng, rx):
+        if s not in hneg and s not in vneg:
+            hneg.append(s)
 
     task = {
         "id": f"t{seed:04d}", "seed": seed, "difficulty": difficulty,
@@ -198,7 +240,19 @@ def build_prompt(task):
 # ================================================================ verifier
 def extract_answer(output: str):
     found = ANSWER_RE.findall(output or "")
-    return found[-1] if found else None
+    if not found:
+        return None
+    ans = found[-1]
+    # Vá lần 2 (C, red team): model hay viết ANSWER: `regex`. Trước đây bị MISS_POS 30/30 (chấm oan).
+    # Chỉ bỏ MỘT cặp backtick bao ngoài; regex trong đề không bao giờ chứa ký tự `.
+    if len(ans) >= 2 and ans[0] == ans[-1] == "`":
+        ans = ans[1:-1].strip()
+    # Vá lần 3 (C, chạy thử qwen2.5:7b): model viết ANSWER: r"regex" như chuỗi Python -> MISS_POS oan.
+    # Bỏ một cặp nháy bao ngoài (có thể kèm tiền tố r). Regex trong đề không chứa ' hoặc ".
+    m = re.fullmatch(r"""r?(["'])(.*)\1""", ans)
+    if m:
+        ans = m[2]
+    return ans
 
 
 def _match_all(pattern, pos, neg):
