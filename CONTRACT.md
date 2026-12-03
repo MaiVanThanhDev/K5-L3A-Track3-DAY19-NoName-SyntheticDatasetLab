@@ -33,13 +33,14 @@ Vì sao chọn đề này:
 
 ## 3. Định dạng output của model
 
-Model trả lời tự do, nhưng **dòng cuối** phải có dạng:
+Model trả lời tự do, nhưng phải có một dòng dạng (prompt yêu cầu đặt ở dòng cuối):
 
 ```
 ANSWER: <regex>
 ```
 
-Verifier chỉ đọc dòng `ANSWER:` **cuối cùng**. Không có dòng này thì FAIL.
+Verifier chỉ đọc dòng `ANSWER:` **cuối cùng** trong câu trả lời. Chữ nằm sau dòng đó vẫn được chấp nhận. Không có dòng này thì FAIL.
+Parser cắt khoảng trắng hai đầu và bỏ **một** cặp `` ` `` hoặc `"…"` / `r"…"` / `'…'` bao ngoài regex (C vá, xem README mục 4).
 
 ## 4. Tiêu chí PASS (verifier)
 
@@ -99,4 +100,6 @@ Trong lúc A chưa xong, `env.py` có sẵn 2 task mẫu và một verifier tạ
 | 90' | README xong, số liệu đã được C tính lại và khớp |
 | 105' | Chạy lại toàn bộ bằng 1 lệnh, nộp bài |
 
-Chạy toàn bộ: `python generate.py --n 10 --k 4` (chỉ dùng thư viện chuẩn Python 3.9+)
+Chạy toàn bộ (chỉ dùng thư viện chuẩn Python 3.9+):
+- Thử pipeline không cần model: `python generate.py --n 10 --k 4`
+- Dataset đã nộp: `python generate.py --backend openai --model gemini-3.5-flash-lite --n 30 --k 4 --sleep 5` (key Gemini đặt trong `.env`, xem `.env.example`)

@@ -1,0 +1,24 @@
+{
+  "total_runs": 36,
+  "kept": 19,
+  "rejected": 17,
+  "pass_rate": 0.5278,
+  "tasks": 9,
+  "tasks_all_pass": 1,
+  "tasks_all_fail": 3,
+  "tasks_mixed": 5,
+  "reasons": {
+    "MATCH_NEG": 8,
+    "MISS_POS": 9,
+    "OK": 19
+  },
+  "config": {
+    "backend": "openai",
+    "model": "gemini-3.5-flash-lite",
+    "n": 9,
+    "k": 4,
+    "temperature": 0.8,
+    "seed_offset": 0,
+    "sleep": 5.0
+  }
+}

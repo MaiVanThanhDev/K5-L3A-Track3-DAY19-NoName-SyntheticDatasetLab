@@ -3,12 +3,13 @@
 Backend model (chọn bằng --backend):
   dummy   : không cần mạng, trả lời ngẫu nhiên đúng/sai - để test pipeline
   ollama  : model local, ví dụ --model llama3.2:3b  (cần chạy `ollama serve`)
-  openai  : mọi API tương thích OpenAI (Groq, OpenRouter, LM Studio...)
-            đặt biến môi trường OPENAI_BASE_URL và OPENAI_API_KEY
+  openai  : mọi API tương thích OpenAI (Gemini, Groq, OpenRouter, LM Studio...)
+            đặt OPENAI_BASE_URL và OPENAI_API_KEY trong biến môi trường hoặc file .env (xem .env.example)
 
 Ví dụ:
   python generate.py --n 10 --k 4                                  # dummy
   python generate.py --backend ollama --model qwen2.5:1.5b --n 10 --k 4
+  python generate.py --backend openai --model gemini-3.5-flash-lite --n 30 --k 4 --sleep 5   # dataset đã nộp
 """
 import argparse
 import datetime as dt
@@ -16,6 +17,7 @@ import json
 import sys
 import os
 import random
+import time
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -25,6 +27,17 @@ import env
 sys.stdout.reconfigure(encoding="utf-8")  # console Windows
 
 DATA = Path(__file__).parent / "data"
+
+
+def load_dotenv(path=Path(__file__).parent / ".env"):
+    """Đọc file .env (KEY=VALUE, bỏ dòng trống và dòng #). Biến đã đặt sẵn trong môi trường được giữ nguyên."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
 
 
 # ---------------------------------------------------------------- model backends
@@ -72,7 +85,10 @@ def main():
     ap.add_argument("--k", type=int, default=4, help="số lượt mỗi task")
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--seed-offset", type=int, default=0)
+    ap.add_argument("--sleep", type=float, default=0.0,
+                    help="số giây nghỉ giữa 2 lượt gọi model (tránh lỗi 429 của free tier)")
     args = ap.parse_args()
+    load_dotenv()
 
     DATA.mkdir(exist_ok=True)
     rng = random.Random(12345)
@@ -80,6 +96,8 @@ def main():
     for i in range(args.n):
         task = env.reset(args.seed_offset + i)
         for run in range(args.k):
+            if args.sleep and runs:  # nghỉ giữa các lượt gọi, không nghỉ trước lượt đầu tiên
+                time.sleep(args.sleep)
             try:
                 if args.backend == "dummy":
                     raw = call_dummy(task, args.temperature, rng)

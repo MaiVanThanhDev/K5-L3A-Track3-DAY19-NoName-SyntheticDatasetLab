@@ -36,30 +36,37 @@ Lời giải tham chiếu PASS 60/60 seed (`python env.py`).
 
 | | |
 |---|---|
-| Model | `qwen2.5:7b` qua Ollama (7.6B, lượng tử hoá Q4_K_M), chạy local |
-| Cấu hình | 15 task (seed 0–14: 5 easy, 5 medium, 5 hard) × 4 lượt, temperature 0.8 |
-| Thời gian | 60 lượt trong khoảng 18 phút (11:45 → 12:03 ngày 2026-12-03) |
-| Tổng lượt | **60**, giữ **3** (`kept.jsonl`), loại **57** (`rejected.jsonl`) |
-| Pass rate | **3/60 = 0.05**. easy 3/20 = 0.15 · medium 0/20 · hard 0/20 |
-| Theo task | toàn PASS: **0** · toàn FAIL: **14** · có cả PASS lẫn FAIL: **1** (t0006) |
-| Lý do loại | `MISS_POS` 51 · `MATCH_NEG` 4 · `BAD_REGEX` 1 · `TOO_LONG` 1 · `NO_ANSWER` 0 · `TIMEOUT` 0 · `MODEL_ERROR` 0 |
-| Lỗi bị bắt ở đâu | `MISS_POS`: 45 lượt sai ngay trên ví dụ hiển thị, 6 lượt chỉ sai ở ví dụ ẩn. `MATCH_NEG`: 2 hiển thị, 2 ẩn |
-| Đối chiếu | C đếm lại từ `runs.jsonl` mà không dùng code của B: **khớp** mọi chỉ số trong `stats.json` và số dòng của `kept`/`rejected`. Chấm lại 60 `raw_output` bằng verifier hiện tại: **0** lượt đổi kết quả |
+| Model | `gemini-3.5-flash-lite` qua Gemini API (free tier, endpoint tương thích OpenAI), gọi bằng `--backend openai` |
+| Cấu hình | 30 task (seed 0–29: 10 easy, 10 medium, 10 hard) × 4 lượt, temperature 0.8, nghỉ 5 giây giữa 2 lượt (`--sleep 5`) |
+| Thời gian | 120 lượt trong khoảng 13 phút (12:20 → 12:33 ngày 2026-12-03), log từng lượt ở `data/generate.log` |
+| Tổng lượt | **120**, giữ **50** (`kept.jsonl`), loại **70** (`rejected.jsonl`) |
+| Pass rate | **50/120 = 0.417**. easy 35/40 = 0.875 · medium 7/40 = 0.175 · hard 8/40 = 0.200 |
+| Theo task | toàn PASS: **9** (8 easy, 1 medium) · toàn FAIL: **13** (7 medium, 6 hard) · có cả PASS lẫn FAIL: **8** (t0002, t0007, t0008, t0021, t0022, t0026, t0027, t0029) |
+| Lý do loại | `MATCH_NEG` 48 · `MISS_POS` 22 · `NO_ANSWER` 0 · `TOO_LONG` 0 · `BAD_REGEX` 0 · `TIMEOUT` 0 · `MODEL_ERROR` 0 |
+| Lỗi bị bắt ở đâu | `MATCH_NEG`: **42 lượt chỉ sai ở ví dụ ẩn**, 6 lượt sai trên ví dụ hiển thị. `MISS_POS`: 21 hiển thị, 1 ẩn |
+| Đáp án PASS khác nhau | 28/50 cặp (task, regex) khác nhau. Chưa dedupe |
+| Đối chiếu | C đếm lại từ `runs.jsonl` mà không dùng code của B: **khớp** mọi chỉ số trong `stats.json` và số dòng của `kept`/`rejected`. Chấm lại 120 `raw_output` bằng verifier hiện tại: **0** lượt đổi kết quả |
 
-3 mẫu được giữ đều thuộc t0006 (`[a-z][0-9]{3}`) và là 3 cách viết khác nhau: `^[a-z][0-9]{3}$`, `^[a-z]\d{3}$`, `[a-z][0-9]{3}`.
+**Đọc số liệu thế nào.** p = 0.417 nằm trong vùng 0.3–0.7 mà đề khuyên. Nhưng p phân bố không đều: easy gần như luôn đúng, còn medium và hard phần lớn sai.
+Vì vậy tín hiệu hữu ích nhất nằm ở 8 task có cả PASS lẫn FAIL, dùng được để ghép cặp DPO.
+Lỗi phổ biến nhất là **nới rộng quá mức**: `[a-z0-9]+` thay cho `{1,3}`, `[A-Z]*` thay cho `+`, `\d{1,4}` thay cho `{2,4}`. Những regex này đúng trên ví dụ hiển thị và chỉ bị bắt nhờ ví dụ âm ẩn ở biên (mục 4).
 
-**Đọc số liệu thế nào.** p = 0.05 thấp hơn nhiều so với vùng 0.3–0.7 mà đề khuyên. Vì vậy dataset này chỉ có 1 task cho được cặp PASS/FAIL. Đây là kết quả thật, chưa chỉnh. Nhóm không kịp chạy model hay prompt khác (xem mục 6).
+**Bản vá có tác dụng trên dữ liệu thật.** Nhóm chấm lại 120 output bằng bộ ví dụ của `env.py` **trước khi vá** (commit `df7e845`). Có **19 lượt sẽ PASS sai**, và p khi đó sẽ là 69/120 = 0.575 thay vì 0.417. Không có lượt PASS nào bị bản vá chấm oan: 0 lượt cũ FAIL mà mới PASS.
 
-**Chạy lại** (Python 3.9+, chỉ thư viện chuẩn, Ollama đang chạy với `ollama pull qwen2.5:7b`):
+**Đã thử model nào trước.** Các lần chạy cũ được giữ nguyên trong [data/archive/](data/archive/README.md).
+Ollama local `qwen2.5:1.5b` và `qwen2.5:3b` được 0/36 ở pilot. `qwen2.5:7b` được 3/60 (p = 0.05, 18 giây mỗi lượt).
+Gemini không nghỉ giữa các lượt thì 18/36 lượt bị lỗi HTTP 429 (vượt giới hạn free tier). Thêm `--sleep 5` thì hết lỗi, và pilot đo được p = 19/36 = 0.53.
+
+**Chạy lại** (Python 3.9+, chỉ thư viện chuẩn). Chép `.env.example` thành `.env` và điền key Gemini miễn phí. `generate.py` tự đọc `.env`.
 
 ```bash
-python env.py                                                            # tự kiểm environment
-python generate.py --backend ollama --model qwen2.5:7b --n 15 --k 4      # sinh data/ (ghi đè)
-python redteam.py --rescore                                              # red team + đếm lại + chấm lại
-python compare_patch.py                                                  # so verifier trước/sau khi vá
+python env.py                                                                               # tự kiểm environment
+python generate.py --backend openai --model gemini-3.5-flash-lite --n 30 --k 4 --sleep 5    # sinh data/ (ghi đè)
+python redteam.py --rescore                                                                 # red team + đếm lại + chấm lại
+python compare_patch.py                                                                     # so verifier trước/sau khi vá
 ```
 
-Model sinh với temperature 0.8 nên chạy lại sẽ ra output khác. Muốn kiểm số liệu của bọn mình thì chạy `python redteam.py --recount --rescore` trên `data/` đã nộp.
+Model sinh với temperature 0.8 và là model qua API (Google có thể cập nhật nó), nên chạy lại sẽ ra output khác. Muốn kiểm số liệu của bọn mình thì chạy `python redteam.py --recount --rescore` trên `data/` đã nộp. Lệnh này không cần key.
 
 ## 4. Đã thử lừa verifier thế nào
 
@@ -108,25 +115,27 @@ Thêm ca vá trước đó của A: `(?:\w+)+!!|<regex đúng>` từng lọt 6/1
 
 | Task · lượt | Regex gốc | Đáp án model | Lý do |
 |---|---|---|---|
-| t0006 · 2 | `[a-z][0-9]{3}` | `^[a-zA-Z]\d{3}$` | `MATCH_NEG` trên ví dụ **ẩn** `U738`: đúng hết ví dụ hiển thị nhưng nới sang chữ hoa. Đây là cặp FAIL đi với 3 lượt PASS cùng task |
-| t0009 · 1 | `[A-Z]{4}[a-z]{3}` | `^[A-Z]{8}$` | `MISS_POS` trên ví dụ hiển thị `EFVAkqo`: model đếm sai và bỏ qua chữ thường |
-| t0012 · 3 | `[a-z]{4}[A-Z]{4}` | `([BCEFGHILOPQUVWY][BGMPQSVCWZ]…` | `TOO_LONG` (118 ký tự): liệt kê ký tự thay vì tổng quát hoá |
-| t0002 · 3 | `(?:us\|web)\#[A-Z]+/(?:[a-z0-9])?` | `^(?P<domain>(web\|us))#…/(?=\z)` | `BAD_REGEX`: `\z` là cú pháp PCRE, Python `re` không có |
-| t0011 · 3 | `(?:web\|ok\|th)_[a-z0-9]+_(?:[A-Z]{3})?` | `^(?:ok\|web\|th)_?\d*_.*` | `MATCH_NEG` trên ví dụ hiển thị `ok_dGHT`: đuôi `.*` quá rộng |
+| t0002 · 1 | `(?:us\|web)\#[A-Z]+/(?:[a-z0-9])?` | `^(web\|us)#[A-Z]*/[a-z\d]?$` | `MATCH_NEG` trên ví dụ **ẩn** `web#/j`: dùng `*` thay cho `+` nên nhận cả phần chữ hoa rỗng. Đây là cặp FAIL đi với 1 lượt PASS cùng task. Verifier trước khi vá sẽ chấm PASS |
+| t0010 · 0 | `[0-9]{4}_[0-9]{2,4}@[a-z0-9]{2}` | `\d{4}_\d{1,4}@[a-z0-9]{2}` | `MATCH_NEG` trên ví dụ **ẩn ở biên** `9628_6@gz`: nới `{2,4}` thành `{1,4}`. Cả 4 lượt của task đều sai đúng chỗ này |
+| t0025 · 0 | `[0-9]{3}\-[a-z0-9]{1,3}` | `\d{3}-[a-z0-9]+` | `MATCH_NEG` trên ví dụ **ẩn** `193-yli6`: bỏ giới hạn độ dài `{1,3}` |
+| t0022 · 0 | `[a-z]{2}/[a-z]{1,3}/[0-9]{2}` | `^[a-z]{2}/[a-z]{2,4}/\d{2}$` | `MISS_POS` trên ví dụ **hiển thị** `hi/b/59`: bỏ qua ví dụ có 1 chữ cái dù nó nằm ngay trong đề |
+| t0017 · 0 | `(?:api\|fr\|de)/[A-Z]+:(?:[a-z0-9])?` | `^[a-z]{2}/[A-Z]+:[a-z0-9]?$` | `MISS_POS` trên ví dụ hiển thị `api/A:`: gộp nhánh `api\|fr\|de` thành `[a-z]{2}` nên mất từ 3 chữ cái |
 
 ## 6. Còn thiếu gì
 
 **Về dữ liệu**
-- **Pass rate quá thấp (0.05).** Chỉ 1/15 task có cả PASS lẫn FAIL, và cả 3 mẫu giữ lại đều thuộc cùng một task easy. Như vậy chưa đủ để làm SFT hay DPO có ý nghĩa. Lẽ ra nên chạy pilot để đo p rồi chỉnh trước khi chạy chính thức: thêm mức dễ hơn, thử model lớn hơn hoặc prompt có ví dụ mẫu. Nhóm không kịp làm.
-- Dataset nhỏ: 15 task, 1 model, 1 temperature, và chỉ một lần chạy. Không đo độ đa dạng, không dedupe ngoài việc đếm (3/3 đáp án PASS khác nhau).
-- Thời gian chạy khoảng 18 giây mỗi lượt trên máy nhóm. Đây là lý do chọn 15 × 4 thay vì 30 × 4.
+- **Độ khó lệch theo mức.** p tổng là 0.417, nhưng easy đạt 0.875 (8/10 task toàn PASS, ít tín hiệu), còn medium chỉ 0.175 và hard 0.200 (13/30 task toàn FAIL).
+  Chỉ 8/30 task có cả PASS lẫn FAIL. Muốn có nhiều cặp DPO hơn thì cần làm easy khó hơn hoặc hard dễ hơn. Nhóm không kịp chỉnh.
+- **Dataset nhỏ:** 30 task, 1 model, 1 temperature, chỉ một lần chạy. Không đo độ đa dạng, và không dedupe: 50 mẫu PASS chỉ có 28 cặp (task, regex) khác nhau.
+- **Model qua API, không chạy local.** `gemini-3.5-flash-lite` có thể bị Google cập nhật hoặc gỡ, nên chạy lại sẽ không ra đúng như cũ. Free tier giới hạn số lượt mỗi phút: không có `--sleep 5` thì một nửa số lượt bị lỗi 429 (xem `data/archive/`).
+- Các model local chạy được trên máy nhóm (`qwen2.5` 1.5b, 3b, 7b) đều cho p ≤ 0.05, nên nhóm chuyển sang API. Pilot Gemini chạy trên `env.py` trước khi vá. Dataset chính thức chạy trên `env.py` sau khi vá.
 
 **Về verifier**
 - PASS chỉ có nghĩa là "đúng trên 37–45 chuỗi", không chứng minh được regex tương đương với regex gốc. Red team vòng 2 cho thấy rõ điều này: bản vá vòng 1 chặn hết 30 seed đã thử nhưng vẫn lọt trên seed và cách lừa mới. Có thể vẫn còn những cách nới mà bọn mình chưa nghĩ ra.
 - Chống regex chạy chậm chỉ hiệu quả trên **chính các chuỗi test**. Một regex có thể chạy nhanh trên mọi chuỗi trong task nhưng chậm theo hàm mũ trên chuỗi khác. Mốc 1 giây cũng phụ thuộc tốc độ máy.
 - Ví dụ âm đột biến ngẫu nhiên và ví dụ âm ở biên chỉ phủ các kiểu sai một bước (một atom sai). Sai nhiều chỗ cùng lúc thì không được kiểm có hệ thống.
 - `\d` thay cho `[0-9]` được PASS (13/13 task áp dụng), nhưng `\d` còn khớp chữ số Unicode như `٣`. Không có ví dụ Unicode nên verifier không phân biệt được.
-- CONTRACT nói `ANSWER:` phải ở **dòng cuối**, nhưng verifier chấp nhận cả khi có chữ phía sau (30/30). Nhóm giữ nguyên vì thấy hợp lý, nhưng tài liệu và code đang lệch nhau.
+- Prompt yêu cầu `ANSWER:` ở **dòng cuối**, nhưng verifier chấp nhận cả khi có chữ phía sau (30/30). Nhóm giữ nguyên vì thấy hợp lý, và đã sửa CONTRACT.md cho khớp với code.
 - Parser cắt khoảng trắng và tab ở cuối dòng `ANSWER:` và bỏ nháy hoặc backtick bao ngoài, nên regex cần khoảng trắng cuối hoặc bắt đầu bằng nháy sẽ bị chấm sai. Đề hiện tại không sinh ra loại regex này.
 
 **Nhiễu trong nhãn FAIL**

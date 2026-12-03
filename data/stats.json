@@ -1,25 +1,24 @@
 {
-  "total_runs": 60,
-  "kept": 3,
-  "rejected": 57,
-  "pass_rate": 0.05,
-  "tasks": 15,
-  "tasks_all_pass": 0,
-  "tasks_all_fail": 14,
-  "tasks_mixed": 1,
+  "total_runs": 120,
+  "kept": 50,
+  "rejected": 70,
+  "pass_rate": 0.4167,
+  "tasks": 30,
+  "tasks_all_pass": 9,
+  "tasks_all_fail": 13,
+  "tasks_mixed": 8,
   "reasons": {
-    "BAD_REGEX": 1,
-    "MATCH_NEG": 4,
-    "MISS_POS": 51,
-    "OK": 3,
-    "TOO_LONG": 1
+    "MATCH_NEG": 48,
+    "MISS_POS": 22,
+    "OK": 50
   },
   "config": {
-    "backend": "ollama",
-    "model": "qwen2.5:7b",
-    "n": 15,
+    "backend": "openai",
+    "model": "gemini-3.5-flash-lite",
+    "n": 30,
     "k": 4,
     "temperature": 0.8,
-    "seed_offset": 0
+    "seed_offset": 0,
+    "sleep": 5.0
   }
 }

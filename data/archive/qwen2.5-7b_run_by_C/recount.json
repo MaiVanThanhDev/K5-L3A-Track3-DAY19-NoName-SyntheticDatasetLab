@@ -1,0 +1,55 @@
+{
+  "match": true,
+  "total_runs": 60,
+  "kept": 3,
+  "rejected": 57,
+  "pass_rate": 0.05,
+  "tasks": 15,
+  "tasks_all_pass": 0,
+  "tasks_all_fail": 14,
+  "tasks_mixed": 1,
+  "reasons": {
+    "BAD_REGEX": 1,
+    "MATCH_NEG": 4,
+    "MISS_POS": 51,
+    "OK": 3,
+    "TOO_LONG": 1
+  },
+  "by_difficulty": {
+    "easy": {
+      "pass": 3,
+      "runs": 20,
+      "tasks": 5,
+      "pass_rate": 0.15
+    },
+    "medium": {
+      "pass": 0,
+      "runs": 20,
+      "tasks": 5,
+      "pass_rate": 0.0
+    },
+    "hard": {
+      "pass": 0,
+      "runs": 20,
+      "tasks": 5,
+      "pass_rate": 0.0
+    }
+  },
+  "models": [
+    "qwen2.5:7b"
+  ],
+  "temperatures": [
+    0.8
+  ],
+  "runs_per_task": [
+    4
+  ],
+  "unique_kept_answers": 3,
+  "fail_on": {
+    "MATCH_NEG/hiển thị": 2,
+    "MATCH_NEG/ẩn": 2,
+    "MISS_POS/hiển thị": 45,
+    "MISS_POS/ẩn": 6
+  },
+  "rescore_changed": []
+}
